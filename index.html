@@ -1,0 +1,1837 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Backend Dasturlash Kursi | Ustozdan o'rganing</title>
+
+    <!-- Bootstrap CSS -->
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+
+    <!-- Font Awesome -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    />
+
+    <!-- AOS Animation Library -->
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Swiper CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        font-family: 'Poppins', sans-serif;
+        overflow-x: hidden;
+        background: #0a0f1f;
+        color: #fff;
+      }
+
+      /* Custom Cursor */
+      .cursor {
+        width: 20px;
+        height: 20px;
+        border: 2px solid #667eea;
+        border-radius: 50%;
+        position: fixed;
+        pointer-events: none;
+        z-index: 9999;
+        transition: all 0.1s ease;
+        transition-property: width, height, border;
+        will-change: width, height, transform, border;
+        transform: translate(-50%, -50%);
+      }
+
+      .cursor.hover {
+        width: 50px;
+        height: 50px;
+        border: 2px solid #764ba2;
+        background: rgba(102, 126, 234, 0.1);
+      }
+
+      /* Navbar */
+      .navbar {
+        background: rgba(10, 15, 31, 0.95);
+        backdrop-filter: blur(10px);
+        padding: 20px 0;
+        transition: all 0.3s ease;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .navbar.scrolled {
+        padding: 15px 0;
+        background: rgba(10, 15, 31, 0.98);
+      }
+
+      .navbar-brand {
+        font-size: 28px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .nav-link {
+        font-weight: 500;
+        color: #fff !important;
+        margin: 0 15px;
+        position: relative;
+        transition: color 0.3s ease;
+      }
+
+      .nav-link::after {
+        content: '';
+        position: absolute;
+        bottom: -5px;
+        left: 0;
+        width: 0;
+        height: 2px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        transition: width 0.3s ease;
+      }
+
+      .nav-link:hover::after {
+        width: 100%;
+      }
+
+      /* Hero Section */
+      .hero-section {
+        min-height: 100vh;
+        position: relative;
+        overflow: hidden;
+        padding: 120px 0 80px;
+      }
+
+      /* Three.js Canvas */
+      #three-canvas {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+      }
+
+      /* Hero Content */
+      .hero-content {
+        position: relative;
+        z-index: 10;
+        color: white;
+      }
+      .hero-title {
+        font-size: 60px;
+        font-weight: 800;
+        margin-bottom: 20px;
+        animation: fadeInUp 1s ease;
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        background: linear-gradient(135deg, #fff, #a5b4fc);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      .hero-subtitle {
+        font-size: 20px;
+        margin-bottom: 30px;
+        animation: fadeInUp 1s ease 0.2s;
+        opacity: 0;
+        animation-fill-mode: forwards;
+        color: rgba(255, 255, 255, 0.9);
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Glass Card */
+      .glass-card {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 20px;
+        padding: 30px;
+        color: white;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .glass-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+        transform: rotate(45deg);
+        animation: shine 3s infinite;
+      }
+
+      @keyframes shine {
+        0% {
+          transform: translateX(-100%) rotate(45deg);
+        }
+        100% {
+          transform: translateX(100%) rotate(45deg);
+        }
+      }
+
+      /* Typing Animation */
+      .typing-text {
+        font-size: 24px;
+        margin: 20px 0;
+        color: #667eea;
+      }
+
+      .typing-text::after {
+        content: '|';
+        animation: blink 1s infinite;
+      }
+
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0;
+        }
+      }
+
+      /* Stats Box */
+      .stats-box {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(5px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        padding: 20px;
+        transition: all 0.3s ease;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .stats-box::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+        transition: left 0.5s ease;
+      }
+
+      .stats-box:hover::before {
+        left: 100%;
+      }
+
+      .stats-box:hover {
+        transform: translateY(-10px);
+        background: rgba(102, 126, 234, 0.2);
+        border-color: #667eea;
+      }
+
+      .stats-number {
+        font-size: 36px;
+        font-weight: 700;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      /* Buttons */
+      .btn-gradient {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border: none;
+        color: white;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        z-index: 1;
+      }
+      .btn-gradient::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 0;
+        height: 100%;
+        background: linear-gradient(135deg, #764ba2, #667eea);
+        transition: all 0.3s ease;
+        z-index: -1;
+      }
+
+      .btn-gradient:hover::before {
+        width: 100%;
+      }
+
+      .btn-gradient:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+      }
+
+      .btn-outline-gradient {
+        background: transparent;
+        border: 2px solid;
+        border-image: linear-gradient(135deg, #667eea, #764ba2);
+        border-image-slice: 1;
+        color: white;
+        transition: all 0.3s ease;
+      }
+
+      .btn-outline-gradient:hover {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-color: transparent;
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+      }
+
+      /* Tech Stack */
+      .tech-stack {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 20px;
+      }
+
+      .tech-badge {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 30px;
+        padding: 8px 16px;
+        display: inline-flex;
+        align-items: center;
+        transition: all 0.3s ease;
+        cursor: pointer;
+      }
+
+      .tech-badge:hover {
+        background: rgba(102, 126, 234, 0.2);
+        border-color: #667eea;
+        transform: scale(1.1) rotate(2deg);
+      }
+
+      .tech-badge i {
+        font-size: 18px;
+        margin-right: 8px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+      }
+
+      /* Features Section */
+      .features-section {
+        padding: 100px 0;
+        position: relative;
+        background: #0f1424;
+      }
+
+      .feature-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 20px;
+        padding: 40px 30px;
+        text-align: center;
+        transition: all 0.3s ease;
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .feature-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 5px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        transform: scaleX(0);
+        transition: transform 0.3s ease;
+      }
+
+      .feature-card:hover::before {
+        transform: scaleX(1);
+      }
+
+      .feature-card:hover {
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+        border-color: #667eea;
+      }
+
+      .feature-icon {
+        width: 80px;
+        height: 80px;
+        line-height: 80px;
+        text-align: center;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        border-radius: 50%;
+        margin: 0 auto 30px;
+        color: white;
+        font-size: 35px;
+        transition: all 0.3s ease;
+      }
+
+      .feature-card:hover .feature-icon {
+        transform: rotateY(360deg) scale(1.1);
+      }
+
+      /* Curriculum Section */
+      .curriculum-section {
+        padding: 100px 0;
+        background: #0a0f1f;
+      }
+
+      .timeline {
+        position: relative;
+        padding: 20px 0;
+      }
+      .timeline::before {
+        content: '';
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 2px;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+      }
+
+      .timeline-item {
+        position: relative;
+        margin-bottom: 50px;
+        width: 50%;
+        padding: 0 30px;
+      }
+
+      .timeline-item.left {
+        left: 0;
+      }
+
+      .timeline-item.right {
+        left: 50%;
+      }
+
+      .timeline-item .content {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 15px;
+        padding: 20px;
+        position: relative;
+        transition: all 0.3s ease;
+      }
+
+      .timeline-item .content:hover {
+        transform: scale(1.05);
+        border-color: #667eea;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.3);
+      }
+
+      .timeline-item .content::before {
+        content: '';
+        position: absolute;
+        top: 20px;
+        width: 20px;
+        height: 20px;
+        background: #667eea;
+        border-radius: 50%;
+      }
+
+      .timeline-item.left .content::before {
+        right: -40px;
+      }
+
+      .timeline-item.right .content::before {
+        left: -40px;
+      }
+
+      /* Pricing Section */
+      .pricing-section {
+        padding: 100px 0;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+      }
+
+      .pricing-card {
+        background: white;
+        border-radius: 20px;
+        padding: 40px;
+        color: #333;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+      }
+
+      .pricing-card::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: linear-gradient(45deg, transparent, rgba(102, 126, 234, 0.1), transparent);
+        transform: rotate(45deg);
+        animation: shine 3s infinite;
+      }
+
+      .pricing-card:hover {
+        transform: scale(1.05) translateY(-10px);
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.3);
+      }
+
+      .pricing-card.popular {
+        border: 3px solid #667eea;
+        transform: scale(1.05);
+      }
+
+      .pricing-card.popular::after {
+        content: '🔥 OMMABOP';
+        position: absolute;
+        top: 20px;
+        right: -35px;
+        background: linear-gradient(135deg, #ff6b6b, #ff4757);
+        color: white;
+        padding: 10px 40px;
+        transform: rotate(45deg);
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .price {
+        font-size: 48px;
+        font-weight: 800;
+        color: #667eea;
+        margin: 20px 0;
+      }
+
+      /* Testimonials Section */
+      .testimonials-section {
+        padding: 100px 0;
+        background: #0f1424;
+      }
+
+      .swiper {
+        padding: 50px 0;
+      }
+
+      .testimonial-card {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 20px;
+        padding: 30px;
+        text-align: center;
+        transition: all 0.3s ease;
+      }
+
+      .testimonial-card:hover {
+        transform: translateY(-10px);
+        border-color: #667eea;
+        box-shadow: 0 20px 40px rgba(102, 126, 234, 0.3);
+      }
+
+      .testimonial-card img {
+        width: 100px;
+        height: 100px;
+        border-radius: 50%;
+        margin-bottom: 20px;
+        border: 3px solid #667eea;
+      }
+
+      .rating {
+        color: #ffc107;
+        margin: 15px 0;
+      }
+      /* Enrollment Form */
+      .enroll-section {
+        padding: 100px 0;
+        background: #0a0f1f;
+      }
+
+      .enroll-form {
+        background: rgba(255, 255, 255, 0.03);
+        border: 1px solid rgba(255, 255, 255, 0.05);
+        border-radius: 30px;
+        padding: 50px;
+      }
+
+      .form-control,
+      .form-select {
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 15px;
+        padding: 15px 20px;
+        color: white;
+        transition: all 0.3s ease;
+      }
+
+      .form-control:focus,
+      .form-select:focus {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: #667eea;
+        box-shadow: 0 0 20px rgba(102, 126, 234, 0.3);
+        color: white;
+      }
+
+      .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.5);
+      }
+
+      /* Live Chat */
+      .chat-widget {
+        position: fixed;
+        bottom: 30px;
+        right: 30px;
+        z-index: 9999;
+      }
+
+      .chat-button {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 10px 30px rgba(102, 126, 234, 0.5);
+        transition: all 0.3s ease;
+        animation: pulse 2s infinite;
+      }
+
+      @keyframes pulse {
+        0% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+        100% {
+          transform: scale(1);
+        }
+      }
+
+      .chat-button:hover {
+        transform: scale(1.2);
+      }
+
+      .chat-box {
+        position: absolute;
+        bottom: 90px;
+        right: 0;
+        width: 350px;
+        background: #1a1f35;
+        border-radius: 20px;
+        box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        display: none;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .chat-box.active {
+        display: block;
+        animation: slideIn 0.3s ease;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .chat-header {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+      }
+
+      .chat-header img {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        margin-right: 10px;
+        border: 2px solid white;
+      }
+
+      .chat-messages {
+        height: 300px;
+        padding: 20px;
+        overflow-y: auto;
+        background: #0f1424;
+      }
+
+      .message {
+        margin-bottom: 15px;
+        max-width: 80%;
+        animation: messageIn 0.3s ease;
+      }
+
+      @keyframes messageIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .message.received {
+        margin-right: auto;
+      }
+
+      .message.sent {
+        margin-left: auto;
+      }
+
+      .message p {
+        padding: 10px 15px;
+        border-radius: 15px;
+        margin: 0;
+      }
+
+      .message.received p {
+        background: #1a1f35;
+        color: white;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .message.sent p {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+      }
+      .chat-input {
+        padding: 20px;
+        background: #1a1f35;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        display: flex;
+      }
+
+      .chat-input input {
+        flex: 1;
+        height: 50px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 25px;
+        padding: 0 20px;
+        margin-right: 10px;
+        background: #0f1424;
+        color: white;
+      }
+
+      .chat-input button {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        border: none;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        cursor: pointer;
+        transition: all 0.3s ease;
+      }
+
+      .chat-input button:hover {
+        transform: scale(1.1);
+      }
+
+      /* Back to Top */
+      .back-to-top {
+        position: fixed;
+        bottom: 30px;
+        left: 30px;
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        z-index: 9999;
+        opacity: 0;
+        transition: all 0.3s ease;
+        border: none;
+        color: white;
+      }
+
+      .back-to-top.visible {
+        opacity: 1;
+      }
+
+      .back-to-top:hover {
+        transform: scale(1.1) translateY(-5px);
+      }
+
+      /* Loading Animation */
+      .loading-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 0;
+        height: 3px;
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        z-index: 10000;
+        transition: width 0.3s ease;
+      }
+
+      /* Responsive */
+      @media (max-width: 768px) {
+        .hero-title {
+          font-size: 40px;
+        }
+
+        .hero-subtitle {
+          font-size: 18px;
+        }
+
+        .glass-card {
+          margin-top: 30px;
+        }
+
+        .timeline::before {
+          left: 20px;
+        }
+
+        .timeline-item {
+          width: 100%;
+          padding-left: 50px;
+          left: 0 !important;
+        }
+
+        .timeline-item .content::before {
+          left: -30px !important;
+        }
+
+        .chat-box {
+          width: 300px;
+        }
+
+        .enroll-form {
+          padding: 30px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Loading Bar -->
+    <div class="loading-bar" id="loading-bar"></div>
+
+    <!-- Custom Cursor -->
+    <div class="cursor" id="cursor"></div>
+
+    <!-- Back to Top -->
+    <button class="back-to-top" id="back-to-top">
+      <i class="fas fa-arrow-up"></i>
+    </button>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+      <div class="container">
+        <a class="navbar-brand" href="#"> <i class="fas fa-code"></i> Backend.uz </a>
+        <button
+          class="navbar-toggler"
+          type="button"
+          data-bs-toggle="collapse"
+          data-bs-target="#navbarNav"
+        >
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link" href="#home">Asosiy</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#features">Afzalliklar</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#curriculum">Dastur</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#pricing">Narxlar</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#testimonials">Sharhlar</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="#enroll">Yozilish</a>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-section">
+      <!-- Three.js Canvas -->
+      <canvas id="three-canvas"></canvas>
+
+      <div class="container">
+        <div class="row align-items-center">
+          <div class="col-lg-7" data-aos="fade-right">
+            <h1 class="hero-title">Backend Dasturlash Kursi</h1>
+            <p class="hero-subtitle">
+              10+ yillik tajribaga ega backend dasturchidan professional backend dasturlashni
+              o'rganing
+            </p>
+
+            <!-- Typing Animation -->
+            <div class="typing-text" id="typing-text"></div>
+
+            <!-- Buttons -->
+            <div class="d-flex gap-3 flex-wrap">
+              <a href="#enroll" class="btn btn-gradient btn-lg px-5 py-3 rounded-pulse">
+                <i class="fas fa-rocket me-2"></i>Hozir yozilish
+              </a>
+              <a href="#curriculum" class="btn btn-outline-gradient btn-lg px-5 py-3 rounded-pulse">
+                <i class="fas fa-play me-2"></i>Dastur bilan tanishing
+              </a>
+            </div>
+
+            <!-- Statistics -->
+            <div class="row mt-5 g-3">
+              <div class="col-md-4">
+                <div class="stats-box" data-aos="zoom-in" data-aos-delay="100">
+                  <div class="stats-number counter" data-target="500">0</div>
+                  <p class="text-white-50 mb-0">Bitiruvchilar</p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="stats-box" data-aos="zoom-in" data-aos-delay="200">
+                  <div class="stats-number counter" data-target="98">0</div>
+                  <p class="text-white-50 mb-0">Ishga joylashish</p>
+                </div>
+              </div>
+              <div class="col-md-4">
+                <div class="stats-box" data-aos="zoom-in" data-aos-delay="300">
+                  <div class="stats-number counter" data-target="24">0</div>
+                  <p class="text-white-50 mb-0">/7 Qo'llab-quvvatlash</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-lg-5" data-aos="fade-left">
+            <div class="glass-card">
+              <h3 class="text-white mb-4"><i class="fas fa-code me-2"></i>Kursga xush kelibsiz!</h3>
+              <p class="text-white-50 mb-4">
+                Backend dasturlashni noldan professional darajagacha o'rganing. Eng so'nggi
+                texnologiyalar va real loyihalar asosida.
+              </p>
+
+              <!-- Tech Stack -->
+              <div class="tech-stack">
+                <span class="tech-badge"><i class="fab fa-html5"></i> HTML</span>
+                <span class="tech-badge"><i class="fab fa-css3-alt"></i> CSS</span>
+                <span class="tech-badge"><i class="fab fa-sass"></i> SCSS</span>
+                <span class="tech-badge"><i class="fab fa-bootstrap"></i> Bootstrap</span>
+                <span class="tech-badge"><i class="fab fa-js"></i> JavaScript</span>
+                <span class="tech-badge"><i class="fab fa-php"></i> PHP</span>
+                <span class="tech-badge"><i class="fab fa-laravel"></i> Laravel</span>
+                <span class="tech-badge"><i class="fas fa-database"></i> MySQL</span>
+                <span class="tech-badge"><i class="fas fa-database"></i> Database Design</span>
+              </div>
+
+              <!-- Features List -->
+              <div class="mt-4">
+                <div class="d-flex align-items-center mb-3">
+                  <i class="fas fa-check-circle text-primary me-3 fa-2x"></i>
+                  <div>
+                    <h6 class="mb-1">Frontend asoslari</h6>
+                    <p class="text-white-50 small">HTML, CSS, SCSS, Bootstrap</p>
+                  </div>
+                </div>
+                <div class="d-flex align-items-center mb-3">
+                  <i class="fas fa-check-circle text-primary me-3 fa-2x"></i>
+                  <div>
+                    <h6 class="mb-1">Full Stack JavaScript</h6>
+                    <p class="text-white-50 small">JavaScript (Full Stack)</p>
+                  </div>
+                </div>
+                <div class="d-flex align-items-center mb-3">
+                  <i class="fas fa-check-circle text-primary me-3 fa-2x"></i>
+                  <div>
+                    <h6 class="mb-1">Backend magistri</h6>
+                    <p class="text-white-50 small">PHP, Laravel (Professional)</p>
+                  </div>
+                </div>
+                <div class="d-flex align-items-center">
+                  <i class="fas fa-check-circle text-primary me-3 fa-2x"></i>
+                  <div>
+                    <h6 class="mb-1">Ma'lumotlar bazasi</h6>
+                    <p class="text-white-50 small">MySQL, Database Design</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- Features Section -->
+    <section id="features" class="features-section">
+      <div class="container">
+        <div class="section-title text-center mb-5" data-aos="fade-up">
+          <h2 class="display-4 fw-bold">Nega aynan biz?</h2>
+          <p class="text-white-50">10 yillik tajriba va 500+ muvaffaqiyatli bitiruvchilar</p>
+        </div>
+
+        <div class="row">
+          <div class="col-lg-4 col-md-6 mb-4" data-aos="flip-left" data-aos-delay="100">
+            <div class="feature-card">
+              <div class="feature-icon">
+                <i class="fas fa-user-tie"></i>
+              </div>
+              <h4 class="mb-3">Tajribali ustoz</h4>
+              <p class="text-white-50">
+                10+ yillik backend dasturlash tajribasiga ega amaliyotchi ustoz
+              </p>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-6 mb-4" data-aos="flip-left" data-aos-delay="200">
+            <div class="feature-card">
+              <div class="feature-icon">
+                <i class="fas fa-laptop-code"></i>
+              </div>
+              <h4 class="mb-3">Real loyihalar</h4>
+              <p class="text-white-50">
+                Haqiqiy startup va kompaniyalar loyihalari asosida o'rganish
+              </p>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-6 mb-4" data-aos="flip-left" data-aos-delay="300">
+            <div class="feature-card">
+              <div class="feature-icon">
+                <i class="fas fa-clock"></i>
+              </div>
+              <h4 class="mb-3">24/7 Support</h4>
+              <p class="text-white-50">Real-time chat orqali doimiy yordam va mentorlik</p>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-6 mb-4" data-aos="flip-left" data-aos-delay="400">
+            <div class="feature-card">
+              <div class="feature-icon">
+                <i class="fas fa-briefcase"></i>
+              </div>
+              <h4 class="mb-3">Ishga joylashish</h4>
+              <p class="text-white-50">Kurs so'ngida IT kompaniyalarga ishga joylashishda yordam</p>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-6 mb-4" data-aos="flip-left" data-aos-delay="500">
+            <div class="feature-card">
+              <div class="feature-icon">
+                <i class="fas fa-certificate"></i>
+              </div>
+              <h4 class="mb-3">Sertifikat</h4>
+              <p class="text-white-50">Davlat tomonidan tan olingan sertifikat</p>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-6 mb-4" data-aos="flip-left" data-aos-delay="600">
+            <div class="feature-card">
+              <div class="feature-icon">
+                <i class="fas fa-users"></i>
+              </div>
+              <h4 class="mb-3">Kichik guruhlar</h4>
+              <p class="text-white-50">Maksimum 10 kishilik guruhlarda samarali ta'lim</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- Curriculum Section -->
+    <section id="curriculum" class="curriculum-section">
+      <div class="container">
+        <div class="section-title text-center mb-5" data-aos="fade-up">
+          <h2 class="display-4 fw-bold">Kurs dasturi</h2>
+          <p class="text-white-50">3 oyda backend dasturchi bo'ling</p>
+        </div>
+
+        <div class="timeline">
+          <!-- Month 1 -->
+          <div class="timeline-item left" data-aos="fade-right">
+            <div class="content">
+              <h4 class="mb-3">1-oy: Frontend asoslari</h4>
+              <div class="d-flex align-items-center mb-2">
+                <i class="fab fa-html5 text-primary me-2"></i>
+                <span>HTML5 va Semantic Web (16 soat)</span>
+              </div>
+              <div class="d-flex align-items-center mb-2">
+                <i class="fab fa-css3-alt text-primary me-2"></i>
+                <span>CSS3 va SCSS (20 soat)</span>
+              </div>
+              <div class="d-flex align-items-center mb-2">
+                <i class="fab fa-bootstrap text-primary me-2"></i>
+                <span>Bootstrap 5 (12 soat)</span>
+              </div>
+              <div class="d-flex align-items-center">
+                <i class="fab fa-js text-primary me-2"></i>
+                <span>JavaScript asoslari (24 soat)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Month 2 -->
+          <div class="timeline-item right" data-aos="fade-left">
+            <div class="content">
+              <h4 class="mb-3">2-oy: Backend dasturlash</h4>
+              <div class="d-flex align-items-center mb-2">
+                <i class="fab fa-php text-primary me-2"></i>
+                <span>PHP7 va OOP (30 soat)</span>
+              </div>
+              <div class="d-flex align-items-center mb-2">
+                <i class="fas fa-database text-primary me-2"></i>
+                <span>MySQL va Database Design (20 soat)</span>
+              </div>
+              <div class="d-flex align-items-center mb-2">
+                <i class="fas fa-lock text-primary me-2"></i>
+                <span>Security va Authentication (15 soat)</span>
+              </div>
+              <div class="d-flex align-items-center">
+                <i class="fas fa-code-branch text-primary me-2"></i>
+                <span>Git va GitHub (10 soat)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Month 3 -->
+          <div class="timeline-item left" data-aos="fade-right">
+            <div class="content">
+              <h4 class="mb-3">3-oy: Laravel va Professional</h4>
+              <div class="d-flex align-items-center mb-2">
+                <i class="fab fa-laravel text-primary me-2"></i>
+                <span>Laravel 10 (40 soat)</span>
+              </div>
+              <div class="d-flex align-items-center mb-2">
+                <i class="fas fa-cloud text-primary me-2"></i>
+                <span>API Development (20 soat)</span>
+              </div>
+              <div class="d-flex align-items-center mb-2">
+                <i class="fas fa-project-diagram text-primary me-2"></i>
+                <span>Real loyihalar (30 soat)</span>
+              </div>
+              <div class="d-flex align-items-center">
+                <i class="fas fa-briefcase text-primary me-2"></i>
+                <span>Career Support (10 soat)</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="pricing-section">
+      <div class="container">
+        <div class="section-title text-center mb-5" data-aos="fade-up">
+          <h2 class="display-4 fw-bold text-white">Narxlar</h2>
+          <p class="text-white-50">O'zingizga mos paketni tanlang</p>
+        </div>
+
+        <div class="row">
+          <div class="col-lg-4 mb-4" data-aos="zoom-in" data-aos-delay="100">
+            <div class="pricing-card">
+              <h3 class="mb-3">Boshlang'ich</h3>
+              <div class="price">999,000 UZS</div>
+              <p class="text-muted">/oyiga</p>
+              <hr />
+              <ul class="list-unstyled">
+                <li class="mb-3"><i class="fas fa-check text-success me-2"></i> 1 oylik kurs</li>
+                <li class="mb-3">
+                  <i class="fas fa-check text-success me-2"></i> Frontend asoslari
+                </li>
+                <li class="mb-3">
+                  <i class="fas fa-check text-success me-2"></i> 24/7 Chat support
+                </li>
+                <li class="mb-3"><i class="fas fa-times text-danger me-2"></i> Laravel kursi</li>
+                <li class="mb-3"><i class="fas fa-times text-danger me-2"></i> Sertifikat</li>
+                <li class="mb-3"><i class="fas fa-times text-danger me-2"></i> Ishga joylashish</li>
+              </ul>
+              <a href="#enroll" class="btn btn-outline-gradient w-100 py-3">Tanlash</a>
+            </div>
+          </div>
+
+          <div class="col-lg-4 mb-4" data-aos="zoom-in" data-aos-delay="200">
+            <div class="pricing-card popular">
+              <h3 class="mb-3">Professional</h3>
+              <div class="price">1,999,000 UZS</div>
+              <p class="text-muted">/oyiga</p>
+              <hr />
+              <ul class="list-unstyled">
+                <li class="mb-3">
+                  <i class="fas fa-check text-success me-2"></i> 3 oylik to'liq kurs
+                </li>
+                <li class="mb-3">
+                  <i class="fas fa-check text-success me-2"></i> Frontend + Backend
+                </li>
+                <li class="mb-3">
+                  <i class="fas fa-check text-success me-2"></i> Laravel Professional
+                </li>
+                <li class="mb-3">
+                  <i class="fas fa-check text-success me-2"></i> 24/7 Mentor support
+                </li>
+                <li class="mb-3"><i class="fas fa-check text-success me-2"></i> Sertifikat</li>
+                <li class="mb-3">
+                  <i class="fas fa-check text-success me-2"></i> Ishga joylashish
+                </li>
+              </ul>
+              <a href="#enroll" class="btn btn-gradient w-100 py-3">Tanlash</a>
+            </div>
+          </div>
+
+          <div class="col-lg-4 mb-4" data-aos="zoom-in" data-aos-delay="300">
+            <div class="pricing-card">
+              <h3 class="mb-3">VIP</h3>
+              <div class="price">2,999,000 UZS</div>
+              <p class="text-muted">/oyiga</p>
+              <hr />
+              <ul class="list-unstyled">
+                <li class="mb-3">
+                  <i class="fas fa-check text-success me-2"></i> 3 oylik individual kurs
+                </li>
+                <li class="mb-3"><i class="fas fa-check text-success me-2"></i> Shaxsiy mentor</li>
+                <li class="mb-3"><i class="fas fa-check text-success me-2"></i> Real loyihalar</li>
+                <li class="mb-3">
+                  <i class="fas fa-check text-success me-2"></i> Portfolio yaratish
+                </li>
+                <li class="mb-3">
+                  <i class="fas fa-check text-success me-2"></i> International sertifikat
+                </li>
+                <li class="mb-3">
+                  <i class="fas fa-check text-success me-2"></i> 100% ishga joylashish
+                </li>
+              </ul>
+              <a href="#enroll" class="btn btn-outline-gradient w-100 py-3">Tanlash</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials Section -->
+    <section id="testimonials" class="testimonials-section">
+      <div class="container">
+        <div class="section-title text-center mb-5" data-aos="fade-up">
+          <h2 class="display-4 fw-bold">Bitiruvchilarimiz fikri</h2>
+          <p class="text-white-50">Ustozdan o'qigan bitiruvchilarimizning sharhlari</p>
+        </div>
+
+        <div class="swiper mySwiper">
+          <div class="swiper-wrapper">
+            <div class="swiper-slide">
+              <div class="testimonial-card">
+                <img src="https://randomuser.me/api/portraits/men/1.jpg" alt="Student" />
+                <h5 class="mb-2">Alisher Karimov</h5>
+                <p class="text-white-50 mb-2">Backend Developer @ EPAM</p>
+                <div class="rating">
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                </div>
+                <p class="text-white-50 mt-3">
+                  "Ustozning kursi tufayli 3 oyda backend dasturchi bo'ldim va EPAM kompaniyasiga
+                  ishga kirdim. Tavsiya qilaman!"
+                </p>
+              </div>
+            </div>
+
+            <div class="swiper-slide">
+              <div class="testimonial-card">
+                <img src="https://randomuser.me/api/portraits/women/1.jpg" alt="Student" />
+                <h5 class="mb-2">Dildora Rahimova</h5>
+                <p class="text-white-50 mb-2">Full Stack Developer @ UZINFOCOM</p>
+                <div class="rating">
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                </div>
+                <p class="text-white-50 mt-3">
+                  "Laravelni mukammal o'rganish imkoniyati bo'ldi. Hozir katta loyihalarda
+                  ishlayman. Ustozga rahmat!"
+                </p>
+              </div>
+            </div>
+
+            <div class="swiper-slide">
+              <div class="testimonial-card">
+                <img src="https://randomuser.me/api/portraits/men/2.jpg" alt="Student" />
+                <h5 class="mb-2">Jasur Tursunov</h5>
+                <p class="text-white-50 mb-2">Team Lead @ Payme</p>
+                <div class="rating">
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                  <i class="fas fa-star"></i>
+                </div>
+                <p class="text-white-50 mt-3">
+                  "Professional darajadagi kurs. Real loyihalar ustida ishlash katta tajriba berdi.
+                  Hozir jamoa lideriman."
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="swiper-pagination"></div>
+        </div>
+      </div>
+    </section>
+    <!-- Enrollment Form -->
+    <section id="enroll" class="enroll-section">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-6" data-aos="fade-right">
+            <h2 class="display-4 fw-bold mb-4">Kursga yozilish</h2>
+            <p class="text-white-50 mb-4">
+              3 oyda professional backend dasturchi bo'ling. Cheklangan joylar mavjud!
+            </p>
+
+            <div class="d-flex align-items-center mb-3">
+              <div
+                class="feature-icon me-3"
+                style="width: 50px; height: 50px; line-height: 50px; font-size: 20px"
+              >
+                <i class="fas fa-clock"></i>
+              </div>
+              <div>
+                <h6 class="mb-1">Kurs davomiyligi</h6>
+                <p class="text-white-50">3 oy (144 soat)</p>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center mb-3">
+              <div
+                class="feature-icon me-3"
+                style="width: 50px; height: 50px; line-height: 50px; font-size: 20px"
+              >
+                <i class="fas fa-users"></i>
+              </div>
+              <div>
+                <h6 class="mb-1">Guruh hajmi</h6>
+                <p class="text-white-50">Maksimum 10 kishi</p>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center mb-3">
+              <div
+                class="feature-icon me-3"
+                style="width: 50px; height: 50px; line-height: 50px; font-size: 20px"
+              >
+                <i class="fas fa-calendar"></i>
+              </div>
+              <div>
+                <h6 class="mb-1">Boshlanish sanasi</h6>
+                <p class="text-white-50">1 Mart, 2024</p>
+              </div>
+            </div>
+
+            <div class="d-flex align-items-center">
+              <div
+                class="feature-icon me-3"
+                style="width: 50px; height: 50px; line-height: 50px; font-size: 20px"
+              >
+                <i class="fas fa-clock"></i>
+              </div>
+              <div>
+                <h6 class="mb-1">Dars vaqti</h6>
+                <p class="text-white-50">Du, Chor, Jum 19:00-21:00</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6" data-aos="fade-left">
+            <form class="enroll-form" id="enrollForm">
+              <h3 class="mb-4">Ro'yxatdan o'tish</h3>
+
+              <div class="mb-3">
+                <input type="text" class="form-control" placeholder="Ism familya" required />
+              </div>
+
+              <div class="mb-3">
+                <input type="email" class="form-control" placeholder="Email" required />
+              </div>
+
+              <div class="mb-3">
+                <input type="tel" class="form-control" placeholder="Telefon raqam" required />
+              </div>
+
+              <div class="mb-3">
+                <select class="form-select" required>
+                  <option value="" selected disabled>Kurs paketini tanlang</option>
+                  <option value="basic">Boshlang'ich - 999,000 UZS/oy</option>
+                  <option value="professional">Professional - 1,999,000 UZS/oy</option>
+                  <option value="vip">VIP - 2,999,000 UZS/oy</option>
+                </select>
+              </div>
+
+              <div class="mb-3">
+                <select class="form-select" required>
+                  <option value="" selected disabled>To'lov usulini tanlang</option>
+                  <option value="card">Plastik karta</option>
+                  <option value="installment">Bo'lib to'lash (3 oy)</option>
+                  <option value="cash">Naqd pul</option>
+                </select>
+              </div>
+
+              <div class="mb-4">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" id="terms" required />
+                  <label class="form-check-label text-white-50" for="terms">
+                    Shartlar bilan tanishdim va roziman
+                  </label>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-gradient w-100 py-3">
+                <i class="fas fa-paper-plane me-2"></i>Yuborish
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-dark text-white py-5">
+      <div class="container">
+        <div class="row">
+          <div class="col-lg-4 mb-4">
+            <h4 class="mb-4"><i class="fas fa-code me-2"></i>Backend.uz</h4>
+            <p class="text-white-50">
+              Professional backend dasturlash kurslari. 10+ yillik tajriba, 500+ bitiruvchi.
+            </p>
+            <div class="social-links">
+              <a href="#" class="me-2"><i class="fab fa-telegram"></i></a>
+              <a href="#" class="me-2"><i class="fab fa-instagram"></i></a>
+              <a href="#" class="me-2"><i class="fab fa-facebook"></i></a>
+              <a href="#" class="me-2"><i class="fab fa-youtube"></i></a>
+              <a href="#" class="me-2"><i class="fab fa-github"></i></a>
+            </div>
+          </div>
+
+          <div class="col-lg-2 col-md-4 mb-4">
+            <h5 class="mb-4">Menu</h5>
+            <ul class="list-unstyled">
+              <li class="mb-2">
+                <a href="#home" class="text-white-50 text-decoration-none">Asosiy</a>
+              </li>
+              <li class="mb-2">
+                <a href="#features" class="text-white-50 text-decoration-none">Afzalliklar</a>
+              </li>
+              <li class="mb-2">
+                <a href="#curriculum" class="text-white-50 text-decoration-none">Kurs dasturi</a>
+              </li>
+              <li class="mb-2">
+                <a href="#pricing" class="text-white-50 text-decoration-none">Narxlar</a>
+              </li>
+              <li class="mb-2">
+                <a href="#enroll" class="text-white-50 text-decoration-none">Yozilish</a>
+              </li>
+            </ul>
+          </div>
+
+          <div class="col-lg-3 col-md-4 mb-4">
+            <h5 class="mb-4">Bog'lanish</h5>
+            <ul class="list-unstyled">
+              <li class="mb-2"><i class="fas fa-phone me-2"></i> +998 90 123 45 67</li>
+              <li class="mb-2"><i class="fas fa-envelope me-2"></i> info@backend.uz</li>
+              <li class="mb-2"><i class="fas fa-map-marker me-2"></i> Toshkent, Amir Temur 108</li>
+            </ul>
+          </div>
+
+          <div class="col-lg-3 col-md-4 mb-4">
+            <h5 class="mb-4">Ish vaqti</h5>
+            <ul class="list-unstyled">
+              <li class="mb-2">Du - Jum: 09:00 - 18:00</li>
+              <li class="mb-2">Shanba: 09:00 - 14:00</li>
+              <li class="mb-2">Yakshanba: Dam olish</li>
+            </ul>
+          </div>
+        </div>
+
+        <hr class="my-4 bg-white" />
+
+        <div class="row">
+          <div class="col-md-6">
+            <p class="text-white-50 mb-0">&copy; 2024 Backend.uz. Barcha huquqlar himoyalangan.</p>
+          </div>
+          <div class="col-md-6 text-md-end">
+            <a href="#" class="text-white-50 text-decoration-none me-3">Maxfiylik siyosati</a>
+            <a href="#" class="text-white-50 text-decoration-none">Foydalanish shartlari</a>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Live Chat -->
+    <div class="chat-widget">
+      <div class="chat-button" id="chatButton">
+        <i class="fas fa-comment"></i>
+      </div>
+
+      <div class="chat-box" id="chatBox">
+        <div class="chat-header">
+          <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Support" />
+          <div>
+            <h6 class="mb-0">Jahongir - Support</h6>
+            <small>Online</small>
+          </div>
+        </div>
+
+        <div class="chat-messages" id="chatMessages">
+          <div class="message received">
+            <p>Assalomu alaykum! Qanday yordam kerak?</p>
+          </div>
+        </div>
+
+        <div class="chat-input">
+          <input type="text" id="chatInput" placeholder="Xabar yozing..." />
+          <button id="sendMessage"><i class="fas fa-paper-plane"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+    <script>
+      // Initialize AOS
+      AOS.init({
+        duration: 1000,
+        once: true,
+        offset: 100,
+      });
+
+      // Navbar scroll effect
+      window.addEventListener('scroll', function () {
+        const navbar = document.querySelector('.navbar');
+        const backToTop = document.getElementById('back-to-top');
+        const loadingBar = document.getElementById('loading-bar');
+
+        if (window.scrollY > 50) {
+          navbar.classList.add('scrolled');
+        } else {
+          navbar.classList.remove('scrolled');
+        }
+
+        // Back to top button
+        if (window.scrollY > 500) {
+          backToTop.classList.add('visible');
+        } else {
+          backToTop.classList.remove('visible');
+        }
+
+        // Loading bar
+        const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+        const height =
+          document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const scrolled = (winScroll / height) * 100;
+        loadingBar.style.width = scrolled + '%';
+      });
+
+      // Custom Cursor
+      const cursor = document.getElementById('cursor');
+
+      document.addEventListener('mousemove', (e) => {
+        cursor.style.left = e.clientX + 'px';
+        cursor.style.top = e.clientY + 'px';
+      });
+
+      document.addEventListener('mouseover', (e) => {
+        if (
+          e.target.tagName === 'A' ||
+          e.target.tagName === 'BUTTON' ||
+          e.target.classList.contains('tech-badge')
+        ) {
+          cursor.classList.add('hover');
+        }
+      });
+
+      document.addEventListener('mouseout', () => {
+        cursor.classList.remove('hover');
+      });
+      // Typing Animation
+      const typingText = document.getElementById('typing-text');
+      const texts = [
+        "Backend dasturlashni o'rganing",
+        'PHP, Laravel, MySQL',
+        '10+ yillik tajriba',
+        '500+ bitiruvchilar',
+        "Professional bo'ling",
+      ];
+      let textIndex = 0;
+      let charIndex = 0;
+      let isDeleting = false;
+
+      function type() {
+        const currentText = texts[textIndex];
+
+        if (isDeleting) {
+          typingText.textContent = currentText.substring(0, charIndex - 1);
+          charIndex--;
+        } else {
+          typingText.textContent = currentText.substring(0, charIndex + 1);
+          charIndex++;
+        }
+
+        if (!isDeleting && charIndex === currentText.length) {
+          isDeleting = true;
+          setTimeout(type, 2000);
+        } else if (isDeleting && charIndex === 0) {
+          isDeleting = false;
+          textIndex = (textIndex + 1) % texts.length;
+          setTimeout(type, 500);
+        } else {
+          setTimeout(type, isDeleting ? 50 : 100);
+        }
+      }
+
+      setTimeout(type, 1000);
+
+      // Counter Animation
+      const counters = document.querySelectorAll('.counter');
+
+      function animateCounter(counter) {
+        const target = parseInt(counter.getAttribute('data-target'));
+        let current = 0;
+
+        const updateCounter = () => {
+          const increment = target / 100;
+
+          if (current < target) {
+            current += increment;
+            counter.textContent = Math.ceil(current);
+            setTimeout(updateCounter, 10);
+          } else {
+            counter.textContent = target;
+          }
+        };
+
+        updateCounter();
+      }
+
+      // Intersection Observer for counters
+      const observerOptions = {
+        threshold: 0.5,
+      };
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            const counter = entry.target;
+            animateCounter(counter);
+            observer.unobserve(counter);
+          }
+        });
+      }, observerOptions);
+
+      counters.forEach((counter) => {
+        observer.observe(counter);
+      });
+
+      // Three.js Background
+      const canvas = document.getElementById('three-canvas');
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(window.devicePixelRatio);
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(
+        75,
+        window.innerWidth / window.innerHeight,
+        0.1,
+        1000,
+      );
+      camera.position.z = 30;
+
+      // Create particles
+      const particlesGeometry = new THREE.BufferGeometry();
+      const particlesCount = 1000;
+      const posArray = new Float32Array(particlesCount * 3);
+      const colorArray = new Float32Array(particlesCount * 3);
+
+      for (let i = 0; i < particlesCount * 3; i += 3) {
+        // Position
+        posArray[i] = (Math.random() - 0.5) * 50;
+        posArray[i + 1] = (Math.random() - 0.5) * 50;
+        posArray[i + 2] = (Math.random() - 0.5) * 50;
+
+        // Color
+        colorArray[i] = 102 / 255; // R
+        colorArray[i + 1] = 126 / 255; // G
+        colorArray[i + 2] = 234 / 255; // B
+      }
+
+      particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+      particlesGeometry.setAttribute('color', new THREE.BufferAttribute(colorArray, 3));
+      const particlesMaterial = new THREE.PointsMaterial({
+        size: 0.2,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.8,
+        blending: THREE.AdditiveBlending,
+      });
+
+      const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+      scene.add(particlesMesh);
+
+      // Animation
+      function animate() {
+        requestAnimationFrame(animate);
+
+        particlesMesh.rotation.x += 0.0005;
+        particlesMesh.rotation.y += 0.0005;
+
+        renderer.render(scene, camera);
+      }
+
+      animate();
+
+      // Resize handler
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      // Swiper
+      const swiper = new Swiper('.mySwiper', {
+        slidesPerView: 1,
+        spaceBetween: 30,
+        loop: true,
+        autoplay: {
+          delay: 3000,
+          disableOnInteraction: false,
+        },
+        pagination: {
+          el: '.swiper-pagination',
+          clickable: true,
+        },
+        breakpoints: {
+          640: {
+            slidesPerView: 1,
+          },
+          768: {
+            slidesPerView: 2,
+          },
+          1024: {
+            slidesPerView: 3,
+          },
+        },
+      });
+
+      // Chat functionality
+      const chatButton = document.getElementById('chatButton');
+      const chatBox = document.getElementById('chatBox');
+      const chatMessages = document.getElementById('chatMessages');
+      const chatInput = document.getElementById('chatInput');
+      const sendMessage = document.getElementById('sendMessage');
+
+      chatButton.addEventListener('click', () => {
+        chatBox.classList.toggle('active');
+      });
+
+      function addMessage(message, isSent = false) {
+        const messageDiv = document.createElement('div');
+        messageDiv.className = 'message ' + (isSent ? 'sent' : 'received');
+        messageDiv.innerHTML = `<p>${message}</p>`;
+        chatMessages.appendChild(messageDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+
+      sendMessage.addEventListener('click', () => {
+        const message = chatInput.value.trim();
+        if (message) {
+          addMessage(message, true);
+          chatInput.value = '';
+
+          // Simulate response
+          setTimeout(() => {
+            addMessage("Rahmat! Tez orada bog'lanamiz.");
+          }, 1000);
+        }
+      });
+
+      chatInput.addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') {
+          sendMessage.click();
+        }
+      });
+
+      // Form submission
+      const enrollForm = document.getElementById('enrollForm');
+      enrollForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+
+        // Show success message
+        alert(
+          "Tabriklaymiz! Ro'yxatdan muvaffaqiyatli o'tdingiz. Tez orada siz bilan bog'lanamiz.",
+        );
+        enrollForm.reset();
+      });
+
+      // Back to top
+      document.getElementById('back-to-top').addEventListener('click', () => {
+        window.scrollTo({
+          top: 0,
+          behavior: 'smooth',
+        });
+      });
+      // Smooth scroll for anchor links
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener('click', function (e) {
+          e.preventDefault();
+          const target = document.querySelector(this.getAttribute('href'));
+          if (target) {
+            target.scrollIntoView({
+              behavior: 'smooth',
+              block: 'start',
+            });
+          }
+        });
+      });
+    </script>
+  </body>
+</html>
